@@ -95,6 +95,9 @@ qqline(movie_model2$residuals)
 # Shapiro test
 shapiro.test(movie_model2$residuals) 
 
+#collinearity 
+vif(movie_model2)
+
 
 
 ```
