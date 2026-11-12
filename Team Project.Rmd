@@ -73,13 +73,11 @@ hist(movie$profit_usd)
 ```
 
 ```{r}
+
+library(car)
 #Fitting first regression model
 movie_model1 <- lm(blockbuster~ rating + budget_usd + revenue_usd + runtime_min + profit_usd + popularity)
 summary(movie_model1)
-
-#Looking at genre by itself
-genre_model = lm(blockbuster~ genre)
-summary(genre_model)
 
 #Fitting model w/ log transformations
 movie_model2 <- lm(blockbuster~ rating + log(budget_usd) + log(revenue_usd) + runtime_min + profit_usd + log(popularity))
@@ -97,59 +95,6 @@ shapiro.test(movie_model2$residuals)
 
 #collinearity 
 vif(movie_model2)
-
-
-
-```
-
-
-
-```{r}
-library(car)
-#taking out insignificant predictors from movie_model2
-
-movie_model3 <- lm(blockbuster~ log(budget_usd) + log(revenue_usd) + runtime_min + profit_usd)
-summary(movie_model3)
-
-# Histogram 
-hist(movie_model3$residuals)
-
-# QQ-plot
-qqnorm(movie_model3$residuals)
-qqline(movie_model3$residuals)
-
-# Shapiro test
-shapiro.test(movie_model3$residuals) 
-
-#taking anova of two models 
-#shows that removing insignificant predictors does not change the fit of the model 
-#however dont want to overfit so go with reduced model
-anova(movie_model3, movie_model2)
-
-#Checking colinearity
-vif(movie_model3)
-
-#Gets ride of collinearity problems but reduces R^2
-movie_model4 <- lm(blockbuster~ log(budget_usd) + runtime_min + profit_usd)
-summary(movie_model4)
-
-#checking collinearity 
-vif(movie_model4)
-
-```
-
-```{r}
-#colinearity and outliers 
-# Computing leverage and drawing leverage plot and adding threshold lines
-h <- hatvalues(movie_model3)
-p <- length(movie_model3$coefficients)
-n <- length(movie$blockbuster)
-plot(h,xlab='Observation',ylab='Leverage',main='Leverage')
-abline(h=2*p/n,lty=2,col="red")
-abline(h=3*p/n,lty=2,col="blue")
-
-#Determining which observations have a leverage over 2*p/n
-which(h>2*p/n)
 
 
 
