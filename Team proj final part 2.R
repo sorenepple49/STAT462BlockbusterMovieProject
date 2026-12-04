@@ -55,11 +55,10 @@ BIC(movie_log2)
 BIC(movie_back)
 BIC(movie_forward)
 
-movie_log3 <-  glm(blockbuster ~ log(budget_usd), family = binomial(link = "logit"))
-summary(movie_log3)
 
 #######################################
 movie$genre <- as.factor(movie$genre)
+#3026.422 - AIC
 movie_log_genre <- glm(blockbuster ~ rating + log(budget_usd) + runtime_min + log(popularity) + genre, data = movie, family = binomial(link = "logit"))
 
 summary(movie_log_genre)
@@ -86,13 +85,93 @@ BIC(movie_log_genre)
 BIC(movie_back2)
 BIC(movie_forward2)
 
+library(car)
+vif(movie_log_genre)
 
 #################################################################
 
+#AIC 3026.4
 movie_reduced <- glm(blockbuster ~ log(budget_usd) + genre, data = movie, family = binomial(link = "logit"))
 summary(movie_reduced)
 
+vif(movie_reduced)
 
 
 
+##########################################################
+#test errors 
+set.seed(123)
+
+index <- sample(1:nrow(movie), 0.8*nrow(movie))
+
+train <- movie[index, ]
+test <- movie[-index, ]
+
+# Original full model
+movie_log <- glm(blockbuster ~ rating + budget_usd +
+                   runtime_min + popularity,
+                 data = train, family = binomial)
+
+# Log transformation model
+movie_log2 <- glm(blockbuster ~ rating + log(budget_usd) +
+                    runtime_min + log(popularity),
+                  data = train, family = binomial)
+
+
+# Model including genre
+movie_log_genre <- glm(blockbuster ~ rating + log(budget_usd) +
+                         runtime_min + log(popularity) + genre,
+                       data = train, family = binomial)
+
+# Reduced model
+movie_reduced <- glm(blockbuster ~ log(budget_usd) + genre,
+                     data = train, family = binomial)
+
+test_error <- function(model) {
+  
+  # Predict probabilities on test data
+  prob <- predict(model, newdata = test, type = "response")
+  
+  # Convert probabilities to 0 or 1
+  pred <- ifelse(prob > 0.5, 1, 0)
+  
+  # Calculate accuracy
+  accuracy <- mean(pred == test$blockbuster)
+  
+  # Calculate test error
+  error <- 1 - accuracy
+  
+  return(c(Accuracy = accuracy, Test_Error = error))
+}
+
+test_error(movie_log)
+test_error(movie_log2)
+test_error(movie_log_genre)
+test_error(movie_reduced)
+
+results <- rbind(
+  Full_Model = test_error(movie_log),
+  Log_Model = test_error(movie_log2),
+  Genre_Model = test_error(movie_log_genre),
+  Reduced_Model = test_error(movie_reduced)
+)
+
+results
+
+
+#############################################################
+#VIF's for all models 
+vif(movie_log)
+vif(movie_log2)
+vif(movie_log_genre)
+vif(movie_reduced)
+
+#########################################################
+#Confusion matrices 
+
+
+
+
+############################################################
+#odds ratios
 
