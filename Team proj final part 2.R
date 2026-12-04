@@ -168,10 +168,11 @@ vif(movie_reduced)
 
 #########################################################
 #Confusion matrices 
-
+#only on movie_log_genre and movie_reduced since they are the best models
 
 
 
 ############################################################
 #odds ratios
+#same for here, only movie_log_genre and movie_reduced since they are the best models
 
