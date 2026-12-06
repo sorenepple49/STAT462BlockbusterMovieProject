@@ -1,0 +1,107 @@
+# budget by blockbuster status
+boxplot(budget_usd ~ blockbuster, data = movie,
+        names = c("Not blockbuster", "Blockbuster"),
+        xlab = "Movie status",
+        ylab = "Budget (USD)",
+        main = "Budget by Blockbuster Status",
+        log = "y") # need log transformation
+```
+
+
+```{r}
+# Rating by blockbuster status
+boxplot(rating ~ blockbuster, data = movie,
+        names = c("Not blockbuster", "Blockbuster"),
+        ylab = "Rating",
+        main = "Rating by Blockbuster Status")
+
+```
+
+
+```{r}
+# Runtime by blockbuster status
+boxplot(runtime_min ~ blockbuster, data = movie,
+        names = c("Not blockbuster", "Blockbuster"),
+        ylab = "Runtime (minutes)",
+        main = "Runtime by Blockbuster Status")
+```
+
+
+```{r}
+# Popularity by blockbuster status
+summary(movie$popularity)
+boxplot(popularity ~ blockbuster, data = movie,
+        names = c("Not blockbuster", "Blockbuster"),
+        ylab = "Popularity",
+        main = "Popularity by Blockbuster Status",
+        log = "y") # need log transformation
+
+```
+
+
+```{r}
+# revenue by blockbuster status
+summary(movie$revenue_usd)
+boxplot(revenue_usd ~ blockbuster, data = movie,
+        names = c("Not blockbuster", "Blockbuster"),
+        ylab = "Revenue (USD)",
+        main = "Revenue by Blockbuster Status",
+        log = "y") # need log transformation
+
+```
+
+
+```{r}
+# profit by blockbuster status
+summary(movie$profit_usd)
+boxplot(profit_usd ~ blockbuster, data = movie,
+        names = c("Not blockbuster", "Blockbuster"),
+        ylab = "Profit (USD)",
+        main = "Profit by Blockbuster Status")
+```
+
+```{r}
+library(tidyverse)
+
+# 1. Reshape data and apply log10 transformations to skewed variables
+movie_long <- movie %>%
+  mutate(
+    # Log-transform the variables you flagged (adding 1 to avoid log(0) errors)
+    `Budget (log10 USD)` = log10(budget_usd + 1),
+    `Revenue (log10 USD)` = log10(revenue_usd + 1),
+    `Popularity (log10)` = log10(popularity + 1),
+    # Keep normal-scale variables as-is
+    `Rating` = rating,
+    `Runtime (min)` = runtime_min,
+    `Profit (USD)` = profit_usd,
+    # Ensure blockbuster has clean labels
+    blockbuster = factor(blockbuster, labels = c("Not blockbuster", "Blockbuster"))
+  ) %>%
+  select(
+    blockbuster, 
+    `Budget (log10 USD)`, `Revenue (log10 USD)`, `Profit (USD)`,
+    `Rating`, `Runtime (min)`, `Popularity (log10)`
+  ) %>%
+  pivot_longer(
+    cols = -blockbuster,
+    names_to = "Metric",
+    values_to = "Value"
+  )
+
+# 2. Plot all 6 grouped boxplots in one combined grid
+ggplot(movie_long, aes(x = blockbuster, y = Value, fill = blockbuster)) +
+  geom_boxplot(outlier.alpha = 0.4) +
+  facet_wrap(~ Metric, scales = "free_y", ncol = 3) +
+  scale_fill_manual(values = c("#69b3a2", "#404080")) +
+  labs(
+    title = "Movie Metrics by Blockbuster Status",
+    x = NULL,
+    y = NULL,
+    fill = "Movie Status"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    axis.text.x = element_blank(), # Removes redundant x-axis labels since legend covers it
+    strip.text = element_text(face = "bold", size = 11)
+  )
