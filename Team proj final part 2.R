@@ -169,10 +169,20 @@ vif(movie_reduced)
 #########################################################
 #Confusion matrices 
 #only on movie_log_genre and movie_reduced since they are the best models
+# Genre model
+pred_genre <- ifelse(predict(movie_log_genre, newdata = test, type = "response") > 0.5, 1, 0)
+table(Actual = test$blockbuster, Predicted = pred_genre)
 
+# Reduced model
+pred_reduced <- ifelse(predict(movie_reduced, newdata = test, type = "response") > 0.5, 1, 0)
+table(Actual = test$blockbuster, Predicted = pred_reduced)
 
 
 ############################################################
 #odds ratios
 #same for here, only movie_log_genre and movie_reduced since they are the best models
+# Genre model odds ratios and 95% confidence intervals
+exp(cbind(OR = coef(movie_log_genre), confint(movie_log_genre)))
 
+# Reduced model odds ratios and 95% confidence intervals
+exp(cbind(OR = coef(movie_reduced), confint(movie_reduced)))
